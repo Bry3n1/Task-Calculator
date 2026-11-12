@@ -2946,7 +2946,7 @@
               <p class="field-error" id="err-shift-end" data-field-error="shift-end"></p>
             </div>
           </div>
-          <p class="hint" id="shift-hint">Use 24-hour HH:MM (for example, 08:30). End time must be later the same day; overnight shifts are not supported. A regular day is 8 working hours plus a 1-hour break (9 hours). Time beyond 9 hours from your start is overtime and is added to the working budget.</p>
+          <p class="hint" id="shift-hint">Use 24-hour HH:MM (for example, 08:30). End time must be later the same day; overnight shifts are not supported. Working time is the shift length minus the fixed 1-hour break, so a 9-hour shift is 8 working hours. Time beyond 9 hours counts as overtime.</p>
         </section>
 
         <section class="card" id="tasks-card" aria-labelledby="tasks-title">
@@ -3129,7 +3129,7 @@
     </main>
 
     <footer class="page-footer">
-      <p>Whole-minute estimates using a 8-hour working budget (plus any overtime beyond a 9-hour day) and a 1-hour break allowance.</p>
+      <p>Whole-minute estimates where working time is the shift length minus a fixed 1-hour break.</p>
       <p><span>Built for transparent time logging</span><span class="footer-dot" aria-hidden="true"></span><span>No account, database, or history</span></p>
     </footer>
   </div>
@@ -4053,7 +4053,9 @@
         const overtimeMinutes = shiftDuration !== null && shiftDuration > DAILY_REQUIREMENT_MINUTES
           ? shiftDuration - DAILY_REQUIREMENT_MINUTES
           : 0;
-        const workingBudget = WORKING_BUDGET_MINUTES + overtimeMinutes;
+        const workingBudget = shiftDuration !== null
+          ? Math.max(0, shiftDuration - BREAK_ALLOWANCE_MINUTES)
+          : WORKING_BUDGET_MINUTES;
 
         if (allDurationsKnown) {
           const generalErrors = [];
@@ -4097,7 +4099,7 @@
           allDurationsKnown,
           timedCount: activities.filter((activity) => activity.mode === 'timed').length,
           durationOnlyCount: activities.filter((activity) => activity.mode === 'duration').length,
-          dailyRequirement: DAILY_REQUIREMENT_MINUTES + overtimeMinutes,
+          dailyRequirement: workingBudget + BREAK_ALLOWANCE_MINUTES,
           overtime: overtimeMinutes,
           workingBudget,
           breakAllowance: BREAK_ALLOWANCE_MINUTES,
@@ -4638,7 +4640,7 @@
                   <div><dt>− Training</dt><dd>${formatDuration(result.trainingTotal)}</dd></div>
                   <div class="formula-total"><dt>= Available task time</dt><dd>${formatDuration(result.available)}</dd></div>
                 </dl>
-                <p class="details-note"><strong>${result.overtime > 0 ? 'Daily requirement' : 'Fixed daily requirement'}:</strong> ${formatDuration(result.dailyRequirement)} = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break. Break entries total ${formatDuration(result.breakEntryTotal)} of the ${formatDuration(result.breakAllowance)} allowance and do not reduce the working budget.</p>
+                <p class="details-note"><strong>Daily requirement:</strong> ${formatDuration(result.dailyRequirement)} = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break. Break entries total ${formatDuration(result.breakEntryTotal)} of the ${formatDuration(result.breakAllowance)} allowance and do not reduce the working budget.</p>
                 <p class="details-note">Shift ${formatTimeRange(result.shift.start, result.shift.end)} (${formatDuration(result.shift.duration)}) is used for same-day validation and display only.</p>
                 <p class="details-note">${escapeHtml(overlapExplanation)}</p>
               </section>
@@ -4739,7 +4741,7 @@
               <strong class="budget-value" data-testid="available-time">${formatDuration(result.available)}</strong>
               <span class="budget-of" data-testid="working-budget">of ${formatDuration(result.workingBudget)} working budget</span>
             </div>
-            <p class="budget-sub" data-testid="daily-requirement"><strong>${result.overtime > 0 ? 'Daily requirement' : 'Fixed daily requirement'}: ${formatDuration(result.dailyRequirement)}</strong> = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break</p>
+            <p class="budget-sub" data-testid="daily-requirement"><strong>Daily requirement: ${formatDuration(result.dailyRequirement)}</strong> = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break</p>
             ${result.overtime > 0 ? `<p class="budget-sub budget-overtime" data-testid="overtime"><strong>Includes ${formatDuration(result.overtime)} overtime</strong> · ${formatTimeRange(result.shift.start + DAILY_REQUIREMENT_MINUTES, result.shift.end)}</p>` : ''}
             <p class="budget-sub">Shift ${formatTimeRange(result.shift.start, result.shift.end)} · ${escapeHtml(activitySummaryText)}</p>
           </div>
