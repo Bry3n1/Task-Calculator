@@ -2853,6 +2853,8 @@
     }
   
     .schedule-range { display: inline-flex; align-items: center; gap: 6px; }
+  
+    .schedule-row__rate { display: block; margin-top: 4px; font: 650 .68rem var(--font-mono); color: #8fb6ff; }
   </style>
 </head>
 <body>
@@ -3301,7 +3303,7 @@
           .map((id) => result.categories.find((category) => category.id === id))
           .filter((category) => category && category.recommended > 0)
           .map((category) => ({
-            kind: 'task', key: category.id, name: category.name, minutes: scheduleDurations[category.id] !== undefined ? scheduleDurations[category.id] : category.recommended,
+            kind: 'task', key: category.id, name: category.name, count: category.count, minutes: scheduleDurations[category.id] !== undefined ? scheduleDurations[category.id] : category.recommended,
             meta: `${category.count} ${category.count === 1 ? 'task' : 'tasks'} · ${lengthText(category.id, category.recommended)}${category.manual ? ' · manual override' : ''}`,
             segments: null, chip: '', error: ''
           }));
@@ -3450,6 +3452,7 @@
               <div>
                 <span class="schedule-row__name">${escapeHtml(row.name)}${chip}</span>
                 <span class="schedule-row__meta">${escapeHtml(row.meta)}</span>
+                ${row.kind === 'task' && row.count > 0 && row.minutes > 0 ? `<span class="schedule-row__rate" data-testid="schedule-rate">Target rate: ${Math.round((row.count / (row.minutes / 60)) * 100) / 100} tasks/hr</span>` : ''}
                 ${errorMarkup}
               </div>
               <div class="schedule-row__time${row.key && scheduleEditing ? '' : ' schedule-row__time--view'}" data-testid="schedule-time">${time}</div>
