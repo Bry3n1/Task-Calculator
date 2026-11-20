@@ -1,0 +1,3 @@
+# Local copies of the old version files. Every one of them is a git tag
+# (see VERSIONS.md), so this folder is a convenience, not the backup.
+_archive/
