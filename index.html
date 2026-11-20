@@ -2851,10 +2851,6 @@
       }
       .activity-row.activity-entry:last-child { border-bottom: 0; }
     }
-  
-    .schedule-range { display: inline-flex; align-items: center; gap: 6px; }
-  
-    .schedule-row__rate { display: block; margin-top: 4px; font: 650 .68rem var(--font-mono); color: #8fb6ff; }
   </style>
 </head>
 <body>
@@ -3267,8 +3263,6 @@
       let scheduleOverrides = {};
       let scheduleDrafts = {};
       let scheduleErrors = {};
-      let scheduleDurations = {};
-      let scheduleEndDrafts = {};
       let scheduleResultRef = null;
       let scheduleEditing = false;
 
@@ -3276,8 +3270,6 @@
         scheduleOverrides = {};
         scheduleDrafts = {};
         scheduleErrors = {};
-        scheduleDurations = {};
-        scheduleEndDrafts = {};
         scheduleEditing = false;
       }
 
@@ -3295,25 +3287,21 @@
           minutes: activity.duration, segments: [{ start: activity.start, end: activity.end }], chip: '', error: ''
         }));
 
-        const lengthText = (key, base) => (scheduleDurations[key] !== undefined
-          ? `${formatDuration(scheduleDurations[key])} (recommended ${formatDuration(base)})`
-          : formatDuration(base));
-
         const items = ['adhoc', 'triage', 'peer']
           .map((id) => result.categories.find((category) => category.id === id))
           .filter((category) => category && category.recommended > 0)
           .map((category) => ({
-            kind: 'task', key: category.id, name: category.name, count: category.count, minutes: scheduleDurations[category.id] !== undefined ? scheduleDurations[category.id] : category.recommended,
-            meta: `${category.count} ${category.count === 1 ? 'task' : 'tasks'} · ${lengthText(category.id, category.recommended)}${category.manual ? ' · manual override' : ''}`,
+            kind: 'task', key: category.id, name: category.name, minutes: category.recommended,
+            meta: `${category.count} ${category.count === 1 ? 'task' : 'tasks'} · ${formatDuration(category.recommended)}${category.manual ? ' · manual override' : ''}`,
             segments: null, chip: '', error: ''
           }));
         const flexibleCount = activities.filter((activity) => activity.mode === 'duration' && activity.type !== 'break' && activity.duration > 0).length;
         activities.filter((activity) => activity.mode === 'duration' && activity.type !== 'break' && activity.duration > 0).forEach((activity) => {
-          items.push({ kind: 'flex', key: activity.id, name: activity.label, minutes: scheduleDurations[activity.id] !== undefined ? scheduleDurations[activity.id] : activity.duration, meta: lengthText(activity.id, activity.duration), segments: null, chip: 'No set time', error: '' });
+          items.push({ kind: 'flex', key: activity.id, name: activity.label, minutes: activity.duration, meta: formatDuration(activity.duration), segments: null, chip: 'No set time', error: '' });
         });
         const breakMinutes = result.includeBreaks ? Math.max(0, result.breakAllowance - result.breakEntryTotal) : 0;
         const breakItem = breakMinutes > 0 && items.length > 0
-          ? { kind: 'break', key: 'break', name: 'Break', minutes: scheduleDurations.break !== undefined ? scheduleDurations.break : breakMinutes, meta: `${lengthText('break', breakMinutes)} · break`, segments: null, chip: '', error: '' }
+          ? { kind: 'break', key: 'break', name: 'Break', minutes: breakMinutes, meta: `${formatDuration(breakMinutes)} · break`, segments: null, chip: '', error: '' }
           : null;
 
         function placeFrom(start, minutes) {
@@ -3393,18 +3381,12 @@
           commit(breakItem, [{ start: slot, end: slot + breakItem.minutes }]);
         }
 
-        everything.forEach((item) => {
-          if (scheduleDurations[item.key] !== undefined && !item.chip.includes('Edited')) {
-            item.chip = item.chip ? `${item.chip} · Edited` : 'Edited';
-          }
-        });
-
         const rows = everything.concat(fixedRows);
         rows.sort((first, second) => first.segments[0].start - second.segments[0].start);
 
         const notes = [];
         if (items.length > 0) {
-          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to change a block’s start or end. A longer or shorter block moves the blocks after it, so the day can end later or earlier than the shift.');
+          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to move a block; its length stays fixed and the other blocks flow around it.');
         }
         if (flexibleCount > 0) {
           notes.push('Meetings or training without start and end times are placed after the tasks. Add times to fix them in the day.');
@@ -3419,7 +3401,7 @@
       function buildScheduleMarkup(result) {
         scheduleResultRef = result;
         const schedule = buildLogSchedule(result);
-        const hasEdits = [scheduleOverrides, scheduleDrafts, scheduleDurations, scheduleEndDrafts].some((map) => Object.keys(map).length > 0);
+        const hasEdits = Object.keys(scheduleOverrides).length > 0 || Object.keys(scheduleDrafts).length > 0;
         const rowsMarkup = schedule.rows.map((row) => {
           const first = row.segments[0];
           const rest = row.segments.slice(1).map((segment) => ` · ${formatClock(segment.start)} – ${formatClock(segment.end)}`).join('');
@@ -3428,19 +3410,10 @@
           let time;
           if (row.key && scheduleEditing) {
             const key = escapeHtml(row.key);
-            const last = row.segments.length - 1;
-            const startValue = scheduleDrafts[row.key] !== undefined ? scheduleDrafts[row.key] : formatClock(first.start);
-            const endValue = scheduleEndDrafts[row.key] !== undefined ? scheduleEndDrafts[row.key] : formatClock(row.segments[last].end);
-            const describe = error ? ` aria-invalid="true" aria-describedby="sched-err-${key}"` : '';
-            const startInput = `<label class="sr-only" for="sched-${key}">Start time for ${escapeHtml(row.name)}</label>`
-              + `<input class="schedule-input" type="text" id="sched-${key}" data-schedule-key="${key}" value="${escapeHtml(startValue)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${describe}>`;
-            const endInput = `<label class="sr-only" for="sched-end-${key}">End time for ${escapeHtml(row.name)}</label>`
-              + `<input class="schedule-input" type="text" id="sched-end-${key}" data-schedule-end-key="${key}" value="${escapeHtml(endValue)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${describe}>`;
-            time = row.segments.map((segment, index) => {
-              const left = index === 0 ? startInput : `<span class="schedule-end">${formatClock(segment.start)}</span>`;
-              const right = index === last ? endInput : `<span class="schedule-end">${formatClock(segment.end)}</span>`;
-              return `<span class="schedule-range">${left}<span class="schedule-end">–</span>${right}</span>`;
-            }).join('<span class="schedule-end">·</span>');
+            const value = scheduleDrafts[row.key] !== undefined ? scheduleDrafts[row.key] : formatClock(first.start);
+            time = `<label class="sr-only" for="sched-${key}">Start time for ${escapeHtml(row.name)}</label>`
+              + `<input class="schedule-input" type="text" id="sched-${key}" data-schedule-key="${key}" value="${escapeHtml(value)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${error ? ` aria-invalid="true" aria-describedby="sched-err-${key}"` : ''}>`
+              + `<span class="schedule-end">– ${formatClock(first.end)}${rest}</span>`;
           } else {
             time = row.segments
               .map((segment) => `<span class="schedule-end">${formatClock(segment.start)} – ${formatClock(segment.end)}</span>`)
@@ -3452,7 +3425,6 @@
               <div>
                 <span class="schedule-row__name">${escapeHtml(row.name)}${chip}</span>
                 <span class="schedule-row__meta">${escapeHtml(row.meta)}</span>
-                ${row.kind === 'task' && row.count > 0 && row.minutes > 0 ? `<span class="schedule-row__rate" data-testid="schedule-rate">Target rate: ${Math.round((row.count / (row.minutes / 60)) * 100) / 100} tasks/hr</span>` : ''}
                 ${errorMarkup}
               </div>
               <div class="schedule-row__time${row.key && scheduleEditing ? '' : ' schedule-row__time--view'}" data-testid="schedule-time">${time}</div>
@@ -3480,19 +3452,15 @@
         window.setTimeout(() => {
           const active = document.activeElement;
           const focusKey = active && active.dataset ? active.dataset.scheduleKey : undefined;
-          const focusEndKey = active && active.dataset ? active.dataset.scheduleEndKey : undefined;
           const focusEdit = Boolean(active && active.hasAttribute && active.hasAttribute('data-schedule-edit'));
           const section = els.resultsContent.querySelector('[data-testid="log-schedule"]');
           if (!section || !scheduleResultRef) {
             return;
           }
           section.outerHTML = buildScheduleMarkup(scheduleResultRef);
-          let target = null;
-          if (focusKey !== undefined) {
-            target = els.resultsContent.querySelector(`[data-schedule-key="${CSS.escape(focusKey)}"]`);
-          } else if (focusEndKey !== undefined) {
-            target = els.resultsContent.querySelector(`[data-schedule-end-key="${CSS.escape(focusEndKey)}"]`);
-          }
+          const target = focusKey !== undefined
+            ? els.resultsContent.querySelector(`[data-schedule-key="${CSS.escape(focusKey)}"]`)
+            : null;
           if (target) {
             target.focus();
           } else if (focusEdit) {
@@ -3504,57 +3472,20 @@
         }, 0);
       }
 
-      function lengthForEnd(key, endMinutes) {
-        if (!scheduleResultRef) {
-          return null;
-        }
-        const rows = buildLogSchedule(scheduleResultRef).rows;
-        const row = rows.find((item) => item.key === key);
-        if (!row) {
-          return null;
-        }
-        const start = row.segments[0].start;
-        if (endMinutes <= start) {
-          return null;
-        }
-        let length = endMinutes - start;
-        rows.forEach((other) => {
-          if (other === row || (other.kind !== 'fixed' && other.kind !== 'break')) {
-            return;
-          }
-          other.segments.forEach((segment) => {
-            length -= Math.max(0, Math.min(endMinutes, segment.end) - Math.max(start, segment.start));
-          });
-        });
-        return length > 0 ? length : null;
-      }
-
       els.resultsContent.addEventListener('change', (event) => {
-        const startInput = event.target.closest('[data-schedule-key]');
-        const endInput = event.target.closest('[data-schedule-end-key]');
-        const input = startInput || endInput;
+        const input = event.target.closest('[data-schedule-key]');
         if (!input) {
           return;
         }
-        const key = startInput ? input.dataset.scheduleKey : input.dataset.scheduleEndKey;
+        const key = input.dataset.scheduleKey;
         const minutes = parseTime(input.value.trim());
         if (minutes === null) {
           scheduleErrors[key] = 'Use a 24-hour time (HH:MM).';
-          (startInput ? scheduleDrafts : scheduleEndDrafts)[key] = input.value;
-        } else if (startInput) {
+          scheduleDrafts[key] = input.value;
+        } else {
           delete scheduleErrors[key];
           delete scheduleDrafts[key];
           scheduleOverrides[key] = minutes;
-        } else {
-          const length = lengthForEnd(key, minutes);
-          if (length === null) {
-            scheduleErrors[key] = 'The end time must be after the start time.';
-            scheduleEndDrafts[key] = input.value;
-          } else {
-            delete scheduleErrors[key];
-            delete scheduleEndDrafts[key];
-            scheduleDurations[key] = length;
-          }
         }
         rerenderSchedule();
       });
@@ -3564,7 +3495,6 @@
           scheduleEditing = !scheduleEditing;
           if (!scheduleEditing) {
             scheduleDrafts = {};
-            scheduleEndDrafts = {};
             scheduleErrors = {};
           }
           rerenderSchedule();
