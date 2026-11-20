@@ -2809,52 +2809,6 @@
     @media (max-width: 520px) { .schedule-row__time--view { align-items: flex-start; } }
   
     .budget-overtime strong { color: #c6aafa; }
-  
-    /* View switch + Rate calculator */
-    #main[hidden], #rate-view[hidden], .workspace-intro[hidden] { display: none !important; }
-    .view-tabs { display: inline-flex; gap: 4px; padding: 4px; margin: 20px 0 2px; border: 1px solid rgba(150, 120, 225, .28); border-radius: 999px; background: rgba(14, 12, 40, .6); }
-    .view-tab { min-height: 38px; padding: 8px 18px; border: 0; border-radius: 999px; background: transparent; color: #a29ec0; font: 650 .78rem var(--font-sans); cursor: pointer; transition: color 140ms ease, background-color 140ms ease; }
-    .view-tab:hover { color: #efe9ff; }
-    .view-tab[aria-current="true"] { background: linear-gradient(135deg, rgba(113, 66, 207, .6), rgba(52, 92, 200, .5)); color: #fff; box-shadow: inset 0 0 0 1px rgba(174, 137, 238, .4); }
-    .view-tab:focus-visible { outline: 2px solid #a98bff; outline-offset: 2px; }
-    .rate-view { margin-top: 18px; }
-    .rate-view:focus { outline: none; }
-    .rate-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 22px; }
-    .rate-field { padding: 16px; border: 1px solid rgba(150, 120, 225, .22); border-radius: 14px; background: rgba(9, 9, 28, .55); transition: border-color 140ms ease, box-shadow 140ms ease; }
-    .rate-field[data-state="input"] { border-color: rgba(174, 137, 238, .5); }
-    .rate-field[data-state="result"] { border-color: rgba(143, 182, 255, .6); box-shadow: 0 0 22px rgba(70, 120, 235, .16); }
-    .rate-field[data-state="result"] input { color: #8fb6ff; }
-    .rate-field__top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    .rate-label { display: block; margin: 0; font-weight: 700; font-size: .82rem; color: #efe9ff; }
-    .rate-state { font: 650 .54rem var(--font-mono); letter-spacing: .08em; text-transform: uppercase; padding: 3px 8px; border-radius: 999px; border: 1px solid rgba(150, 120, 225, .3); color: #8f89a8; }
-    .rate-field[data-state="input"] .rate-state { color: #d3bafb; border-color: rgba(174, 137, 238, .5); background: rgba(120, 75, 205, .16); }
-    .rate-field[data-state="result"] .rate-state { color: #cfe0ff; border-color: rgba(143, 182, 255, .6); background: rgba(60, 110, 225, .2); }
-    .rate-field input { min-height: 48px; font-size: 1.2rem; font-weight: 700; }
-    .rate-time, .rate-input-row { display: flex; align-items: center; gap: 8px; }
-    .rate-unit { flex: 0 0 auto; font: 650 .78rem var(--font-mono); color: #8f89a8; }
-    .rate-hint { min-height: 1em; margin: 10px 0 0; font-size: .68rem; line-height: 1.45; color: #8f89a8; }
-    .rate-error { margin: 6px 0 0; font-size: .7rem; line-height: 1.4; color: var(--danger); }
-    .rate-error:empty, .rate-hint:empty { display: none; }
-    .rate-summary { margin: 20px 2px 0; font: 600 .95rem var(--font-mono); color: #d9d2f5; }
-    @media (max-width: 820px) { .rate-grid { grid-template-columns: 1fr; } }
-  
-    /* Section 04: fixed rows like section 02 */
-    .activity-row .activity-error { grid-column: 1 / -1; margin: 0; }
-    .activity-row .activity-error:empty { display: none; }
-    .activity-row input:disabled { opacity: .55; cursor: not-allowed; }
-    .activity-row .task-meta strong { color: #8fb6ff; }
-    @media (min-width: 761px) {
-      .activity-head, .activity-row { grid-template-columns: minmax(108px, 1.35fr) 92px 92px 172px; }
-      .activity-row.activity-entry {
-        padding: 17px 0; border: 0; border-bottom: 1px solid rgba(165, 128, 218, .13); border-radius: 0;
-        background: transparent; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
-      }
-      .activity-row.activity-entry:last-child { border-bottom: 0; }
-    }
-  
-    .schedule-range { display: inline-flex; align-items: center; gap: 6px; }
-  
-    .schedule-row__rate { display: block; margin-top: 4px; font: 650 .68rem var(--font-mono); color: #8fb6ff; }
   </style>
 </head>
 <body>
@@ -2866,11 +2820,10 @@
         <span class="nav-brand__name"> KLEP JeP Zin <span class="nav-brand__dot">.</span></span>
       </a>
       <nav class="top-nav" aria-label="Main navigation">
-        <a href="#main" data-view-link="planner">Overview</a>
-        <a href="#tasks-card" data-view-link="planner">Task planner</a>
-        <a href="#activities-card" data-view-link="planner">Schedule</a>
-        <a href="#results-panel" data-view-link="planner">Results</a>
-        <a href="#rate-view" data-view-link="rate">Rate calculator</a>
+        <a href="#main">Overview</a>
+        <a href="#tasks-card">Task planner</a>
+        <a href="#activities-card">Schedule</a>
+        <a href="#results-panel">Results</a>
       </nav>
       <div class="topbar-actions">
         <div class="engine-status" id="engine-status" data-state="standby" aria-label="Calculation engine standby">
@@ -2880,7 +2833,7 @@
             <strong id="engine-status-text">STANDBY</strong>
           </span>
         </div>
-        <a class="topbar-cta" href="#tasks-card" data-view-link="planner">Open workspace <span aria-hidden="true">↗</span></a>
+        <a class="topbar-cta" href="#tasks-card">Open workspace <span aria-hidden="true">↗</span></a>
       </div>
     </header>
 
@@ -2919,11 +2872,6 @@
       <div class="hero-bottom-line" aria-hidden="true"></div>
     </section>
 -->
-    <nav class="view-tabs" aria-label="Calculator views">
-      <button type="button" class="view-tab" data-view-tab="planner" aria-current="true">Time planner</button>
-      <button type="button" class="view-tab" data-view-tab="rate">Rate calculator</button>
-    </nav>
-
     <div class="workspace-intro">
       <div>
         <p class="workspace-eyebrow"><span aria-hidden="true">✦</span> THE WORKSPACE <span class="workspace-eyebrow__line"></span> 01 / 04</p>
@@ -2964,7 +2912,7 @@
               <p class="field-error" id="err-shift-end" data-field-error="shift-end"></p>
             </div>
           </div>
-          <p class="hint" id="shift-hint">Use 24-hour HH:MM (for example, 08:30). End time must be later the same day; overnight shifts are not supported. Working time is the shift length minus your break (set in section 04, 60 minutes by default), so a 9-hour shift is 8 working hours. Time beyond 9 hours counts as overtime.</p>
+          <p class="hint" id="shift-hint">Use 24-hour HH:MM (for example, 08:30). End time must be later the same day; overnight shifts are not supported. A regular day is 8 working hours plus a 1-hour break (9 hours). Time beyond 9 hours from your start is overtime and is added to the working budget.</p>
         </section>
 
         <section class="card" id="tasks-card" aria-labelledby="tasks-title">
@@ -3030,23 +2978,48 @@
             <div>
               <p class="section-code">04 / Non-task activities</p>
               <h2 id="activities-title">Meetings, training &amp; breaks</h2>
-              <p>Fill in only what applies today. Leave a row empty to skip it.</p>
+              <p>Add as many entries as you need.</p>
             </div>
             <span class="card-tag">Optional</span>
           </div>
 
           <div class="inline-note" id="activities-hint">
             <span class="inline-note__mark" aria-hidden="true">i</span>
-            <span>Enter minutes, or a start and end time to fix it in the day. Meetings and training reduce task time. The break is taken out of the shift, so you can set it to any length (60 min by default).</span>
+            <span>Meetings and training reduce the working budget. Breaks are checked against the fixed 1-hour allowance. Overlaps can only be checked when start and end times are entered.</span>
           </div>
 
-          <div class="task-table-head activity-head" aria-hidden="true">
-            <span>Entry</span>
-            <span>Duration (min)</span>
-            <span>Start</span>
-            <span>End</span>
+          <div class="activity-group" data-activity-group="meeting">
+            <div class="activity-group-heading">
+              <div>
+                <h3>Meetings</h3>
+                <p class="activity-group-note">Duration only, or timed for overlap checks.</p>
+              </div>
+              <button type="button" class="add-button" data-add-activity="meeting" aria-label="Add meeting">+ Add meeting</button>
+            </div>
+            <div class="activity-list" id="meeting-list"></div>
           </div>
-          <div class="task-list" id="activity-rows"></div>
+
+          <div class="activity-group" data-activity-group="training">
+            <div class="activity-group-heading">
+              <div>
+                <h3>Training</h3>
+                <p class="activity-group-note">Duration only, or timed for overlap checks.</p>
+              </div>
+              <button type="button" class="add-button" data-add-activity="training" aria-label="Add training">+ Add training</button>
+            </div>
+            <div class="activity-list" id="training-list"></div>
+          </div>
+
+          <div class="activity-group" data-activity-group="break">
+            <div class="activity-group-heading">
+              <div>
+                <h3>Breaks</h3>
+                <p class="activity-group-note">Fixed 1-hour daily allowance; entries must not exceed it.</p>
+              </div>
+              <button type="button" class="add-button" data-add-activity="break" aria-label="Add break">+ Add break</button>
+            </div>
+            <div class="activity-list" id="break-list"></div>
+          </div>
 
           <p class="field-error activity-general-error" id="activity-general-error" hidden></p>
 
@@ -3056,7 +3029,7 @@
               <span class="switch-track" aria-hidden="true"></span>
               <span class="break-toggle-text">
                 <strong>Include breaks in final logged-time total</strong>
-                <span id="break-switch-help">The break is always taken out of the shift to work out task time. This switch only includes or excludes it in the final logged-time total.</span>
+                <span id="break-switch-help">Breaks never reduce the working budget. This switch only includes or excludes the fixed 1-hour break in the final logged total.</span>
               </span>
             </label>
           </div>
@@ -3075,54 +3048,8 @@
       </aside>
     </main>
 
-    <main id="rate-view" class="rate-view" tabindex="-1" aria-labelledby="rate-title" hidden>
-      <section class="card rate-tool">
-        <div class="card-heading">
-          <div>
-            <p class="section-code">Tool / Rate calculator</p>
-            <h2 id="rate-title">Rate calculator</h2>
-            <p>Fill in any two fields and the third is calculated. The two fields you edited last are the inputs.</p>
-          </div>
-          <span class="card-tag">Any two of three</span>
-        </div>
-
-        <div class="rate-grid">
-          <div class="field rate-field" data-rate-field="time" data-state="empty">
-            <div class="rate-field__top"><span class="rate-label" id="rate-time-label">Time</span><span class="rate-state" data-rate-state>Empty</span></div>
-            <div class="rate-time" role="group" aria-labelledby="rate-time-label">
-              <input id="rate-hours" type="text" inputmode="numeric" maxlength="4" placeholder="0" autocomplete="off" aria-label="Hours" aria-describedby="rate-time-hint rate-time-error"><span class="rate-unit">h</span>
-              <input id="rate-minutes" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off" aria-label="Minutes" aria-describedby="rate-time-hint rate-time-error"><span class="rate-unit">m</span>
-            </div>
-            <p class="rate-hint" id="rate-time-hint" data-rate-hint></p>
-            <p class="rate-error" id="rate-time-error" data-rate-error></p>
-          </div>
-
-          <div class="field rate-field" data-rate-field="tasks" data-state="empty">
-            <div class="rate-field__top"><label class="rate-label" for="rate-tasks">Tasks completed</label><span class="rate-state" data-rate-state>Empty</span></div>
-            <div class="rate-input-row">
-              <input id="rate-tasks" type="text" inputmode="numeric" maxlength="10" placeholder="0" autocomplete="off" aria-describedby="rate-tasks-hint rate-tasks-error"><span class="rate-unit">tasks</span>
-            </div>
-            <p class="rate-hint" id="rate-tasks-hint" data-rate-hint></p>
-            <p class="rate-error" id="rate-tasks-error" data-rate-error></p>
-          </div>
-
-          <div class="field rate-field" data-rate-field="rate" data-state="empty">
-            <div class="rate-field__top"><label class="rate-label" for="rate-rate">Task rate</label><span class="rate-state" data-rate-state>Empty</span></div>
-            <div class="rate-input-row">
-              <input id="rate-rate" type="text" inputmode="decimal" maxlength="12" placeholder="0" autocomplete="off" aria-describedby="rate-rate-hint rate-rate-error"><span class="rate-unit">tasks / hr</span>
-            </div>
-            <p class="rate-hint" id="rate-rate-hint" data-rate-hint></p>
-            <p class="rate-error" id="rate-rate-error" data-rate-error></p>
-          </div>
-        </div>
-
-        <p class="rate-summary" id="rate-summary" aria-live="polite">Fill in any two fields to calculate the third.</p>
-        <button type="button" class="schedule-reset" id="rate-clear">Clear all</button>
-      </section>
-    </main>
-
     <footer class="page-footer">
-      <p>Whole-minute estimates where working time is the shift length minus your break.</p>
+      <p>Whole-minute estimates using a 8-hour working budget (plus any overtime beyond a 9-hour day) and a 1-hour break allowance.</p>
       <p><span>Built for transparent time logging</span><span class="footer-dot" aria-hidden="true"></span><span>No account, database, or history</span></p>
     </footer>
   </div>
@@ -3184,30 +3111,6 @@
       let lastAnnouncement = '';
       let previousValidity = null;
 
-      function createDefaultRows() {
-        return {
-          meeting: { duration: '', start: '', end: '' },
-          training: { duration: '', start: '', end: '' },
-          break: { duration: '60', start: '', end: '' }
-        };
-      }
-
-      function deriveActivities(rows) {
-        const list = [];
-        Object.keys(ACTIVITY_TYPES).forEach((type) => {
-          const row = rows[type] || { duration: '', start: '', end: '' };
-          const duration = String(row.duration ?? '').trim();
-          const start = String(row.start ?? '').trim();
-          const end = String(row.end ?? '').trim();
-          const timed = start !== '' || end !== '';
-          if (!timed && (duration === '' || /^0+$/.test(duration))) {
-            return;
-          }
-          list.push({ id: type, type, mode: timed ? 'timed' : 'duration', duration, start, end });
-        });
-        return list;
-      }
-
       function createDefaultState() {
         const categories = {};
         CATEGORIES.forEach((category) => {
@@ -3218,16 +3121,13 @@
           };
         });
 
-        const rows = createDefaultRows();
-
         return {
           shiftStart: DEFAULTS.shiftStart,
           shiftEnd: DEFAULTS.shiftEnd,
           categories,
           method: DEFAULTS.method,
           includeBreaks: DEFAULTS.includeBreaks,
-          rows,
-          activities: deriveActivities(rows)
+          activities: []
         };
       }
 
@@ -3267,8 +3167,6 @@
       let scheduleOverrides = {};
       let scheduleDrafts = {};
       let scheduleErrors = {};
-      let scheduleDurations = {};
-      let scheduleEndDrafts = {};
       let scheduleResultRef = null;
       let scheduleEditing = false;
 
@@ -3276,8 +3174,6 @@
         scheduleOverrides = {};
         scheduleDrafts = {};
         scheduleErrors = {};
-        scheduleDurations = {};
-        scheduleEndDrafts = {};
         scheduleEditing = false;
       }
 
@@ -3295,25 +3191,21 @@
           minutes: activity.duration, segments: [{ start: activity.start, end: activity.end }], chip: '', error: ''
         }));
 
-        const lengthText = (key, base) => (scheduleDurations[key] !== undefined
-          ? `${formatDuration(scheduleDurations[key])} (recommended ${formatDuration(base)})`
-          : formatDuration(base));
-
         const items = ['adhoc', 'triage', 'peer']
           .map((id) => result.categories.find((category) => category.id === id))
           .filter((category) => category && category.recommended > 0)
           .map((category) => ({
-            kind: 'task', key: category.id, name: category.name, count: category.count, minutes: scheduleDurations[category.id] !== undefined ? scheduleDurations[category.id] : category.recommended,
-            meta: `${category.count} ${category.count === 1 ? 'task' : 'tasks'} · ${lengthText(category.id, category.recommended)}${category.manual ? ' · manual override' : ''}`,
+            kind: 'task', key: category.id, name: category.name, minutes: category.recommended,
+            meta: `${category.count} ${category.count === 1 ? 'task' : 'tasks'} · ${formatDuration(category.recommended)}${category.manual ? ' · manual override' : ''}`,
             segments: null, chip: '', error: ''
           }));
         const flexibleCount = activities.filter((activity) => activity.mode === 'duration' && activity.type !== 'break' && activity.duration > 0).length;
         activities.filter((activity) => activity.mode === 'duration' && activity.type !== 'break' && activity.duration > 0).forEach((activity) => {
-          items.push({ kind: 'flex', key: activity.id, name: activity.label, minutes: scheduleDurations[activity.id] !== undefined ? scheduleDurations[activity.id] : activity.duration, meta: lengthText(activity.id, activity.duration), segments: null, chip: 'No set time', error: '' });
+          items.push({ kind: 'flex', key: activity.id, name: activity.label, minutes: activity.duration, meta: formatDuration(activity.duration), segments: null, chip: 'No set time', error: '' });
         });
         const breakMinutes = result.includeBreaks ? Math.max(0, result.breakAllowance - result.breakEntryTotal) : 0;
         const breakItem = breakMinutes > 0 && items.length > 0
-          ? { kind: 'break', key: 'break', name: 'Break', minutes: scheduleDurations.break !== undefined ? scheduleDurations.break : breakMinutes, meta: `${lengthText('break', breakMinutes)} · break`, segments: null, chip: '', error: '' }
+          ? { kind: 'break', key: 'break', name: 'Break', minutes: breakMinutes, meta: `${formatDuration(breakMinutes)} · fixed daily break`, segments: null, chip: '', error: '' }
           : null;
 
         function placeFrom(start, minutes) {
@@ -3393,18 +3285,12 @@
           commit(breakItem, [{ start: slot, end: slot + breakItem.minutes }]);
         }
 
-        everything.forEach((item) => {
-          if (scheduleDurations[item.key] !== undefined && !item.chip.includes('Edited')) {
-            item.chip = item.chip ? `${item.chip} · Edited` : 'Edited';
-          }
-        });
-
         const rows = everything.concat(fixedRows);
         rows.sort((first, second) => first.segments[0].start - second.segments[0].start);
 
         const notes = [];
         if (items.length > 0) {
-          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to change a block’s start or end. A longer or shorter block moves the blocks after it, so the day can end later or earlier than the shift.');
+          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to move a block; its length stays fixed and the other blocks flow around it.');
         }
         if (flexibleCount > 0) {
           notes.push('Meetings or training without start and end times are placed after the tasks. Add times to fix them in the day.');
@@ -3419,7 +3305,7 @@
       function buildScheduleMarkup(result) {
         scheduleResultRef = result;
         const schedule = buildLogSchedule(result);
-        const hasEdits = [scheduleOverrides, scheduleDrafts, scheduleDurations, scheduleEndDrafts].some((map) => Object.keys(map).length > 0);
+        const hasEdits = Object.keys(scheduleOverrides).length > 0 || Object.keys(scheduleDrafts).length > 0;
         const rowsMarkup = schedule.rows.map((row) => {
           const first = row.segments[0];
           const rest = row.segments.slice(1).map((segment) => ` · ${formatClock(segment.start)} – ${formatClock(segment.end)}`).join('');
@@ -3428,19 +3314,10 @@
           let time;
           if (row.key && scheduleEditing) {
             const key = escapeHtml(row.key);
-            const last = row.segments.length - 1;
-            const startValue = scheduleDrafts[row.key] !== undefined ? scheduleDrafts[row.key] : formatClock(first.start);
-            const endValue = scheduleEndDrafts[row.key] !== undefined ? scheduleEndDrafts[row.key] : formatClock(row.segments[last].end);
-            const describe = error ? ` aria-invalid="true" aria-describedby="sched-err-${key}"` : '';
-            const startInput = `<label class="sr-only" for="sched-${key}">Start time for ${escapeHtml(row.name)}</label>`
-              + `<input class="schedule-input" type="text" id="sched-${key}" data-schedule-key="${key}" value="${escapeHtml(startValue)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${describe}>`;
-            const endInput = `<label class="sr-only" for="sched-end-${key}">End time for ${escapeHtml(row.name)}</label>`
-              + `<input class="schedule-input" type="text" id="sched-end-${key}" data-schedule-end-key="${key}" value="${escapeHtml(endValue)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${describe}>`;
-            time = row.segments.map((segment, index) => {
-              const left = index === 0 ? startInput : `<span class="schedule-end">${formatClock(segment.start)}</span>`;
-              const right = index === last ? endInput : `<span class="schedule-end">${formatClock(segment.end)}</span>`;
-              return `<span class="schedule-range">${left}<span class="schedule-end">–</span>${right}</span>`;
-            }).join('<span class="schedule-end">·</span>');
+            const value = scheduleDrafts[row.key] !== undefined ? scheduleDrafts[row.key] : formatClock(first.start);
+            time = `<label class="sr-only" for="sched-${key}">Start time for ${escapeHtml(row.name)}</label>`
+              + `<input class="schedule-input" type="text" id="sched-${key}" data-schedule-key="${key}" value="${escapeHtml(value)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${error ? ` aria-invalid="true" aria-describedby="sched-err-${key}"` : ''}>`
+              + `<span class="schedule-end">– ${formatClock(first.end)}${rest}</span>`;
           } else {
             time = row.segments
               .map((segment) => `<span class="schedule-end">${formatClock(segment.start)} – ${formatClock(segment.end)}</span>`)
@@ -3452,7 +3329,6 @@
               <div>
                 <span class="schedule-row__name">${escapeHtml(row.name)}${chip}</span>
                 <span class="schedule-row__meta">${escapeHtml(row.meta)}</span>
-                ${row.kind === 'task' && row.count > 0 && row.minutes > 0 ? `<span class="schedule-row__rate" data-testid="schedule-rate">Target rate: ${Math.round((row.count / (row.minutes / 60)) * 100) / 100} tasks/hr</span>` : ''}
                 ${errorMarkup}
               </div>
               <div class="schedule-row__time${row.key && scheduleEditing ? '' : ' schedule-row__time--view'}" data-testid="schedule-time">${time}</div>
@@ -3480,19 +3356,15 @@
         window.setTimeout(() => {
           const active = document.activeElement;
           const focusKey = active && active.dataset ? active.dataset.scheduleKey : undefined;
-          const focusEndKey = active && active.dataset ? active.dataset.scheduleEndKey : undefined;
           const focusEdit = Boolean(active && active.hasAttribute && active.hasAttribute('data-schedule-edit'));
           const section = els.resultsContent.querySelector('[data-testid="log-schedule"]');
           if (!section || !scheduleResultRef) {
             return;
           }
           section.outerHTML = buildScheduleMarkup(scheduleResultRef);
-          let target = null;
-          if (focusKey !== undefined) {
-            target = els.resultsContent.querySelector(`[data-schedule-key="${CSS.escape(focusKey)}"]`);
-          } else if (focusEndKey !== undefined) {
-            target = els.resultsContent.querySelector(`[data-schedule-end-key="${CSS.escape(focusEndKey)}"]`);
-          }
+          const target = focusKey !== undefined
+            ? els.resultsContent.querySelector(`[data-schedule-key="${CSS.escape(focusKey)}"]`)
+            : null;
           if (target) {
             target.focus();
           } else if (focusEdit) {
@@ -3504,57 +3376,20 @@
         }, 0);
       }
 
-      function lengthForEnd(key, endMinutes) {
-        if (!scheduleResultRef) {
-          return null;
-        }
-        const rows = buildLogSchedule(scheduleResultRef).rows;
-        const row = rows.find((item) => item.key === key);
-        if (!row) {
-          return null;
-        }
-        const start = row.segments[0].start;
-        if (endMinutes <= start) {
-          return null;
-        }
-        let length = endMinutes - start;
-        rows.forEach((other) => {
-          if (other === row || (other.kind !== 'fixed' && other.kind !== 'break')) {
-            return;
-          }
-          other.segments.forEach((segment) => {
-            length -= Math.max(0, Math.min(endMinutes, segment.end) - Math.max(start, segment.start));
-          });
-        });
-        return length > 0 ? length : null;
-      }
-
       els.resultsContent.addEventListener('change', (event) => {
-        const startInput = event.target.closest('[data-schedule-key]');
-        const endInput = event.target.closest('[data-schedule-end-key]');
-        const input = startInput || endInput;
+        const input = event.target.closest('[data-schedule-key]');
         if (!input) {
           return;
         }
-        const key = startInput ? input.dataset.scheduleKey : input.dataset.scheduleEndKey;
+        const key = input.dataset.scheduleKey;
         const minutes = parseTime(input.value.trim());
         if (minutes === null) {
           scheduleErrors[key] = 'Use a 24-hour time (HH:MM).';
-          (startInput ? scheduleDrafts : scheduleEndDrafts)[key] = input.value;
-        } else if (startInput) {
+          scheduleDrafts[key] = input.value;
+        } else {
           delete scheduleErrors[key];
           delete scheduleDrafts[key];
           scheduleOverrides[key] = minutes;
-        } else {
-          const length = lengthForEnd(key, minutes);
-          if (length === null) {
-            scheduleErrors[key] = 'The end time must be after the start time.';
-            scheduleEndDrafts[key] = input.value;
-          } else {
-            delete scheduleErrors[key];
-            delete scheduleEndDrafts[key];
-            scheduleDurations[key] = length;
-          }
         }
         rerenderSchedule();
       });
@@ -3564,7 +3399,6 @@
           scheduleEditing = !scheduleEditing;
           if (!scheduleEditing) {
             scheduleDrafts = {};
-            scheduleEndDrafts = {};
             scheduleErrors = {};
           }
           rerenderSchedule();
@@ -3700,36 +3534,65 @@
       }
 
       function renderActivities() {
-        const container = document.getElementById('activity-rows');
-        container.innerHTML = Object.keys(ACTIVITY_TYPES).map((type) => {
-          const config = ACTIVITY_TYPES[type];
-          const row = (state.rows && state.rows[type]) || { duration: '', start: '', end: '' };
-          const name = escapeHtml(config.plural);
-          const note = type === 'break' ? 'Taken out of the shift' : 'Reduces task time';
-          return `
-            <div class="task-row activity-entry activity-row" data-activity-id="${type}" data-activity-type="${type}">
-              <div class="task-cell task-cell--name">
-                <span class="task-name">${name}</span>
-                <p class="task-meta">${note}<span aria-hidden="true"> · </span><strong data-activity-chip>—</strong></p>
-              </div>
-              <div class="mini-field">
-                <label class="mini-label" for="${type}-duration">Duration (min)<span class="sr-only"> for ${name}</span></label>
-                <input type="number" id="${type}-duration" data-activity-field="duration" value="${escapeHtml(row.duration)}" min="0" step="1" inputmode="numeric" placeholder="0" aria-describedby="err-${type}">
-              </div>
-              <div class="mini-field">
-                <label class="mini-label" for="${type}-start">Start<span class="sr-only"> time for ${name}</span></label>
-                <input type="text" id="${type}-start" data-activity-field="start" data-time-input value="${escapeHtml(row.start)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-describedby="err-${type}">
-              </div>
-              <div class="mini-field task-override task-cell--override">
-                <label class="mini-label" for="${type}-end">End<span class="sr-only"> time for ${name}</span></label>
-                <div class="override-control">
-                  <input type="text" id="${type}-end" data-activity-field="end" data-time-input value="${escapeHtml(row.end)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-describedby="err-${type}">
-                  <button type="button" class="clear-link" data-clear-activity="${type}" aria-label="Clear ${name}">Clear</button>
+        Object.keys(ACTIVITY_TYPES).forEach((type) => {
+          const typeConfig = ACTIVITY_TYPES[type];
+          const container = document.getElementById(`${type}-list`);
+          const entries = state.activities.filter((activity) => activity.type === type);
+
+          if (entries.length === 0) {
+            container.innerHTML = `<p class="activity-empty">No ${escapeHtml(typeConfig.plural.toLowerCase())} added.</p>`;
+            return;
+          }
+
+          container.innerHTML = entries.map((activity, index) => {
+            const label = `${typeConfig.singular} ${index + 1}`;
+            const isDuration = activity.mode === 'duration';
+            const chipDuration = getDisplayDuration(activity);
+            return `
+              <div class="activity-entry" data-activity-id="${activity.id}" data-activity-type="${type}">
+                <div class="activity-top">
+                  <div class="activity-title-line">
+                    <span class="activity-name">${label}</span>
+                    <span class="activity-duration" data-activity-chip>${chipDuration}</span>
+                  </div>
+                  <button type="button" class="remove-button" data-remove-activity="${activity.id}" aria-label="Remove ${label}">Remove</button>
                 </div>
+                <div class="activity-controls">
+                  <div>
+                    <label class="sr-only" for="${activity.id}-mode">Entry type for ${label}</label>
+                    <select class="activity-mode" id="${activity.id}-mode" aria-describedby="err-${activity.id}">
+                      <option value="duration" ${isDuration ? 'selected' : ''}>Duration only</option>
+                      <option value="timed" ${!isDuration ? 'selected' : ''}>Start &amp; end</option>
+                    </select>
+                  </div>
+                  <div class="mode-panel" data-mode-panel="duration" ${isDuration ? '' : 'hidden'}>
+                    <div class="mini-field">
+                      <label class="mini-label" for="${activity.id}-duration">Minutes<span class="sr-only"> for ${label}</span></label>
+                      <div class="input-affix">
+                        <input type="number" id="${activity.id}-duration" data-activity-field="duration" value="${escapeHtml(activity.duration)}" min="1" step="1" inputmode="numeric" aria-describedby="err-${activity.id}">
+                        <span class="input-affix__suffix">min</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="mode-panel mode-panel--timed" data-mode-panel="timed" ${isDuration ? 'hidden' : ''}>
+                    <div class="mini-field">
+                      <label class="mini-label" for="${activity.id}-start">From<span class="sr-only"> time for ${label}</span></label>
+                      <input type="text" id="${activity.id}-start" data-activity-field="start" data-time-input value="${escapeHtml(activity.start)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" aria-describedby="err-${activity.id}">
+                    </div>
+                    <span class="time-separator" aria-hidden="true">to</span>
+                    <div class="mini-field">
+                      <label class="mini-label" for="${activity.id}-end">To<span class="sr-only"> time for ${label}</span></label>
+                      <input type="text" id="${activity.id}-end" data-activity-field="end" data-time-input value="${escapeHtml(activity.end)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" spellcheck="false" aria-describedby="err-${activity.id}">
+                    </div>
+                  </div>
+                </div>
+                <div class="field-error activity-error" id="err-${activity.id}" data-activity-error="${activity.id}"></div>
               </div>
-              <div class="field-error activity-error" id="err-${type}" data-activity-error="${type}"></div>
-            </div>`;
-        }).join('');
+            `;
+          }).join('');
+        });
+
+        applyActivityModes();
         updateActivityChips();
       }
 
@@ -3782,31 +3645,21 @@
 
       function updateActivityChips() {
         form.querySelectorAll('.activity-entry').forEach((row) => {
-          const type = row.dataset.activityType;
+          const chip = row.querySelector('[data-activity-chip]');
+          if (!chip) {
+            return;
+          }
+          const mode = row.querySelector('.activity-mode')?.value || 'duration';
           const durationInput = row.querySelector('[data-activity-field="duration"]');
           const startInput = row.querySelector('[data-activity-field="start"]');
           const endInput = row.querySelector('[data-activity-field="end"]');
-          const chip = row.querySelector('[data-activity-chip]');
-          const timed = startInput.value.trim() !== '' || endInput.value.trim() !== '';
-          const start = parseTime(startInput.value);
-          const end = parseTime(endInput.value);
-          const timedMinutes = timed && start !== null && end !== null && end > start ? end - start : null;
-
-          durationInput.disabled = timed;
-          durationInput.placeholder = timed ? (timedMinutes !== null ? String(timedMinutes) : '—') : '0';
-          if (chip) {
-            chip.textContent = getDisplayDuration({
-              mode: timed ? 'timed' : 'duration',
-              duration: durationInput.value,
-              start: startInput.value,
-              end: endInput.value
-            });
-          }
-          const clearButton = row.querySelector('[data-clear-activity]');
-          if (clearButton) {
-            clearButton.disabled = !timed && durationInput.value.trim() === '';
-          }
-          row.dataset.activityType = type;
+          const display = getDisplayDuration({
+            mode,
+            duration: durationInput ? durationInput.value : '',
+            start: startInput ? startInput.value : '',
+            end: endInput ? endInput.value : ''
+          });
+          chip.textContent = display;
         });
       }
 
@@ -3829,31 +3682,58 @@
         state.method = selectedMethod ? selectedMethod.value : DEFAULTS.method;
         state.includeBreaks = els.includeBreaks.checked;
 
-        const previousRows = state.rows || createDefaultRows();
-        state.rows = {};
-        Object.keys(ACTIVITY_TYPES).forEach((type) => {
-          const readField = (field) => {
-            const input = document.getElementById(`${type}-${field}`);
-            return input ? input.value : (previousRows[type] ? previousRows[type][field] : '');
+        state.activities = Array.from(form.querySelectorAll('.activity-entry')).map((row) => {
+          const modeSelect = row.querySelector('.activity-mode');
+          const durationInput = row.querySelector('[data-activity-field="duration"]');
+          const startInput = row.querySelector('[data-activity-field="start"]');
+          const endInput = row.querySelector('[data-activity-field="end"]');
+          return {
+            id: row.dataset.activityId,
+            type: row.dataset.activityType,
+            mode: modeSelect && modeSelect.value === 'timed' ? 'timed' : 'duration',
+            duration: durationInput ? durationInput.value : '',
+            start: startInput ? startInput.value : '',
+            end: endInput ? endInput.value : ''
           };
-          state.rows[type] = { duration: readField('duration'), start: readField('start'), end: readField('end') };
         });
-        state.activities = deriveActivities(state.rows);
       }
 
-      function clearActivityRow(type) {
-        ['duration', 'start', 'end'].forEach((field) => {
-          const input = document.getElementById(`${type}-${field}`);
-          if (input) {
-            input.value = '';
-          }
-        });
+      function addActivity(type) {
+        const typeConfig = getActivityTypeConfig(type);
         syncStateFromDom();
-        updateActivityChips();
+        const timedRange = getDefaultTimedRange();
+        const newActivity = {
+          id: `activity-${++activityCounter}`,
+          type,
+          mode: 'duration',
+          duration: String(typeConfig.defaultDuration),
+          start: timedRange.start,
+          end: timedRange.end
+        };
+
+        state.activities.push(newActivity);
+        renderActivities();
         refreshResults();
-        const first = document.getElementById(`${type}-duration`);
-        if (first) {
-          first.focus();
+        const newInput = document.getElementById(`${newActivity.id}-duration`);
+        if (newInput) {
+          newInput.focus();
+          newInput.select();
+        }
+      }
+
+      function removeActivity(activityId) {
+        syncStateFromDom();
+        const activity = state.activities.find((item) => item.id === activityId);
+        if (!activity) {
+          return;
+        }
+        const type = activity.type;
+        state.activities = state.activities.filter((item) => item.id !== activityId);
+        renderActivities();
+        refreshResults();
+        const addButton = form.querySelector(`[data-add-activity="${type}"]`);
+        if (addButton) {
+          addButton.focus();
         }
       }
 
@@ -3982,7 +3862,7 @@
         const activities = current.activities.map((activity) => {
           const type = ACTIVITY_TYPES[activity.type] ? activity.type : 'meeting';
           typeIndex[type] += 1;
-          const label = ACTIVITY_TYPES[type].singular;
+          const label = `${ACTIVITY_TYPES[type].singular} ${typeIndex[type]}`;
           const mode = activity.mode === 'timed' ? 'timed' : 'duration';
           const item = {
             id: activity.id,
@@ -4093,9 +3973,7 @@
         const overtimeMinutes = shiftDuration !== null && shiftDuration > DAILY_REQUIREMENT_MINUTES
           ? shiftDuration - DAILY_REQUIREMENT_MINUTES
           : 0;
-        const workingBudget = shiftDuration !== null
-          ? Math.max(0, shiftDuration - totals.breaks)
-          : WORKING_BUDGET_MINUTES;
+        const workingBudget = WORKING_BUDGET_MINUTES + overtimeMinutes;
 
         if (allDurationsKnown) {
           const generalErrors = [];
@@ -4105,8 +3983,10 @@
             );
             errorCount += 1;
           }
-          if (shiftDuration !== null && totals.breaks > shiftDuration) {
-            generalErrors.push(`The break (${formatDuration(totals.breaks)}) is longer than the shift (${formatDuration(shiftDuration)}).`);
+          if (totals.breaks > BREAK_ALLOWANCE_MINUTES) {
+            generalErrors.push(
+              `Break entries total ${formatDuration(totals.breaks)}, which is ${formatDuration(totals.breaks - BREAK_ALLOWANCE_MINUTES)} over the fixed 1-hour daily break allowance. Extra break time does not reduce the 8-hour working budget.`
+            );
             errorCount += 1;
           }
           generalError = generalErrors.join(' ');
@@ -4137,11 +4017,10 @@
           allDurationsKnown,
           timedCount: activities.filter((activity) => activity.mode === 'timed').length,
           durationOnlyCount: activities.filter((activity) => activity.mode === 'duration').length,
-          dailyRequirement: workingBudget + totals.breaks,
+          dailyRequirement: DAILY_REQUIREMENT_MINUTES + overtimeMinutes,
           overtime: overtimeMinutes,
           workingBudget,
-          breakAllowance: totals.breaks,
-          breakTimedTotal: sumBy(activities.filter((activity) => activity.type === 'break' && activity.mode === 'timed' && activity.duration !== null), (activity) => activity.duration),
+          breakAllowance: BREAK_ALLOWANCE_MINUTES,
           availableMinutes
         };
       }
@@ -4429,7 +4308,7 @@
           meetingTotal: model.totals.meetings,
           trainingTotal: model.totals.training,
           workingActivityTotal: model.workingActivityTotal,
-          breakEntryTotal: model.breakTimedTotal,
+          breakEntryTotal: model.totals.breaks,
           breakAllowance: model.breakAllowance,
           dailyRequirement: model.dailyRequirement,
           overtime: model.overtime,
@@ -4594,13 +4473,14 @@
       }
 
       function buildBreakNote(result) {
-        if (result.breakAllowance === 0) {
-          return 'No break was entered, so the whole shift counts as working time.';
+        const allowance = formatDuration(result.breakAllowance);
+        const entryCopy = result.breakEntryTotal > 0
+          ? `Break entries total ${formatDuration(result.breakEntryTotal)} of the fixed ${allowance} daily allowance.`
+          : `No break entries were added; the fixed ${allowance} daily break is still part of the daily requirement.`;
+        if (result.includeBreaks) {
+          return `${entryCopy} The fixed ${allowance} break is included in the final logged total.`;
         }
-        const breakText = formatDuration(result.breakAllowance);
-        return result.includeBreaks
-          ? `The ${breakText} break is taken out of the shift and is included in the final logged total.`
-          : `The ${breakText} break is taken out of the shift and is excluded from the final logged total by the switch.`;
+        return `${entryCopy} The fixed ${allowance} break is excluded from the final logged total by the switch.`;
       }
 
       function buildCalculationDetails(result) {
@@ -4661,7 +4541,7 @@
           : `<p class="details-note"><strong>Unallocated task time:</strong> ${formatDuration(result.unallocated)}.</p>`;
 
         const breakLine = result.includeBreaks
-          ? `+ ${formatDuration(result.breakAllowance)} break`
+          ? `+ ${formatDuration(result.breakAllowance)} fixed break`
           : `+ 0m break (excluded by switch)`;
 
         const finalFormula = `${formatDuration(result.totalRecommended)} tasks + ${formatDuration(result.meetingTotal)} meetings + ${formatDuration(result.trainingTotal)} training ${breakLine} = ${formatDuration(result.finalLoggedTotal)}.`;
@@ -4678,7 +4558,7 @@
                   <div><dt>− Training</dt><dd>${formatDuration(result.trainingTotal)}</dd></div>
                   <div class="formula-total"><dt>= Available task time</dt><dd>${formatDuration(result.available)}</dd></div>
                 </dl>
-                <p class="details-note"><strong>Daily requirement:</strong> ${formatDuration(result.dailyRequirement)} = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break. Break entries total ${formatDuration(result.breakEntryTotal)} of the ${formatDuration(result.breakAllowance)} allowance and do not reduce the working budget.</p>
+                <p class="details-note"><strong>${result.overtime > 0 ? 'Daily requirement' : 'Fixed daily requirement'}:</strong> ${formatDuration(result.dailyRequirement)} = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break. Break entries total ${formatDuration(result.breakEntryTotal)} of the ${formatDuration(result.breakAllowance)} allowance and do not reduce the working budget.</p>
                 <p class="details-note">Shift ${formatTimeRange(result.shift.start, result.shift.end)} (${formatDuration(result.shift.duration)}) is used for same-day validation and display only.</p>
                 <p class="details-note">${escapeHtml(overlapExplanation)}</p>
               </section>
@@ -4779,7 +4659,7 @@
               <strong class="budget-value" data-testid="available-time">${formatDuration(result.available)}</strong>
               <span class="budget-of" data-testid="working-budget">of ${formatDuration(result.workingBudget)} working budget</span>
             </div>
-            <p class="budget-sub" data-testid="daily-requirement"><strong>Daily requirement: ${formatDuration(result.dailyRequirement)}</strong> = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break</p>
+            <p class="budget-sub" data-testid="daily-requirement"><strong>${result.overtime > 0 ? 'Daily requirement' : 'Fixed daily requirement'}: ${formatDuration(result.dailyRequirement)}</strong> = ${formatDuration(result.workingBudget)} working + ${formatDuration(result.breakAllowance)} break</p>
             ${result.overtime > 0 ? `<p class="budget-sub budget-overtime" data-testid="overtime"><strong>Includes ${formatDuration(result.overtime)} overtime</strong> · ${formatTimeRange(result.shift.start + DAILY_REQUIREMENT_MINUTES, result.shift.end)}</p>` : ''}
             <p class="budget-sub">Shift ${formatTimeRange(result.shift.start, result.shift.end)} · ${escapeHtml(activitySummaryText)}</p>
           </div>
@@ -4832,7 +4712,7 @@
           <div class="final-block">
             <div class="final-copy">
               <span>Final logged-time total</span>
-              <small>Tasks + meetings + training${result.includeBreaks ? ` + ${formatDuration(result.breakAllowance)} break` : ' · break excluded'}</small>
+              <small>Tasks + meetings + training${result.includeBreaks ? ' + fixed 1h break' : ' · fixed break excluded'}</small>
             </div>
             <strong class="final-value" data-testid="final-logged-total">${formatDuration(result.finalLoggedTotal)}</strong>
           </div>
@@ -4966,9 +4846,15 @@
             return;
           }
 
-          const clearActivity = target.closest('[data-clear-activity]');
-          if (clearActivity) {
-            clearActivityRow(clearActivity.dataset.clearActivity);
+          const addButton = target.closest('[data-add-activity]');
+          if (addButton) {
+            addActivity(addButton.dataset.addActivity);
+            return;
+          }
+
+          const removeButton = target.closest('[data-remove-activity]');
+          if (removeButton) {
+            removeActivity(removeButton.dataset.removeActivity);
             return;
           }
 
@@ -4992,223 +4878,6 @@
       renderAllFromState();
       bindEvents();
     })();
-  
-      (function initRateTool() {
-        const plannerView = document.getElementById('main');
-        const rateView = document.getElementById('rate-view');
-        const intro = document.querySelector('.workspace-intro');
-        const viewButtons = document.querySelectorAll('[data-view-tab]');
-
-        function setView(name) {
-          const showRate = name === 'rate';
-          plannerView.hidden = showRate;
-          rateView.hidden = !showRate;
-          intro.hidden = showRate;
-          viewButtons.forEach((button) => {
-            if (button.dataset.viewTab === name) {
-              button.setAttribute('aria-current', 'true');
-            } else {
-              button.removeAttribute('aria-current');
-            }
-          });
-        }
-        viewButtons.forEach((button) => button.addEventListener('click', () => setView(button.dataset.viewTab)));
-        document.querySelectorAll('[data-view-link]').forEach((link) => {
-          link.addEventListener('click', () => setView(link.dataset.viewLink));
-        });
-        if (window.location.hash === '#rate-view') {
-          setView('rate');
-        }
-
-        const FIELDS = ['time', 'tasks', 'rate'];
-        const nodes = {
-          hours: document.getElementById('rate-hours'),
-          minutes: document.getElementById('rate-minutes'),
-          tasks: document.getElementById('rate-tasks'),
-          rate: document.getElementById('rate-rate')
-        };
-        const owner = { 'rate-hours': 'time', 'rate-minutes': 'time', 'rate-tasks': 'tasks', 'rate-rate': 'rate' };
-        const summary = document.getElementById('rate-summary');
-        let order = [];
-        let computedField = null;
-
-        function read(field) {
-          if (field === 'time') {
-            const hours = nodes.hours.value.trim();
-            const minutes = nodes.minutes.value.trim();
-            if (hours === '' && minutes === '') {
-              return { state: 'empty' };
-            }
-            if ((hours !== '' && !/^\d+$/.test(hours)) || (minutes !== '' && !/^\d+$/.test(minutes))) {
-              return { state: 'error', message: 'Use whole numbers for hours and minutes.' };
-            }
-            if (Number(minutes || 0) > 59) {
-              return { state: 'error', message: 'Minutes must be between 0 and 59.' };
-            }
-            return { state: 'ok', value: Number(hours || 0) * 60 + Number(minutes || 0) };
-          }
-          const raw = nodes[field].value.trim();
-          if (raw === '') {
-            return { state: 'empty' };
-          }
-          if (field === 'tasks') {
-            if (!/^\d+$/.test(raw)) {
-              return { state: 'error', message: 'Use a whole number of tasks.' };
-            }
-            return { state: 'ok', value: Number(raw) };
-          }
-          if (!/^(\d+\.?\d*|\.\d+)$/.test(raw)) {
-            return { state: 'error', message: 'Use a number such as 15 or 12.5.' };
-          }
-          return { state: 'ok', value: Number(raw) };
-        }
-
-        function formatMinutes(total) {
-          const hours = Math.floor(total / 60);
-          const minutes = total % 60;
-          if (hours === 0) {
-            return `${minutes}m`;
-          }
-          return minutes === 0 ? `${hours}h` : `${hours}h ${minutes}m`;
-        }
-        function round2(value) {
-          return Math.round(value * 100) / 100;
-        }
-        function round4(value) {
-          return Math.round(value * 10000) / 10000;
-        }
-        function writeField(field, value) {
-          if (field === 'time') {
-            nodes.hours.value = String(Math.floor(value / 60));
-            nodes.minutes.value = String(value % 60);
-          } else {
-            nodes[field].value = String(value);
-          }
-        }
-        function clearField(field) {
-          if (field === 'time') {
-            nodes.hours.value = '';
-            nodes.minutes.value = '';
-          } else {
-            nodes[field].value = '';
-          }
-        }
-
-        function refresh() {
-          const reads = {};
-          FIELDS.forEach((field) => { reads[field] = read(field); });
-          const inputs = order.filter((field) => reads[field].state === 'ok');
-          const hints = {};
-          const errors = {};
-          FIELDS.forEach((field) => {
-            if (reads[field].state === 'error') {
-              errors[field] = reads[field].message;
-            }
-          });
-
-          if (computedField && inputs.length < 2) {
-            clearField(computedField);
-            computedField = null;
-          }
-
-          if (inputs.length === 2) {
-            const target = FIELDS.find((field) => !inputs.includes(field));
-            if (reads[target].state !== 'error') {
-              const value = (field) => reads[field].value;
-              let result;
-              if (target === 'rate') {
-                if (value('time') <= 0) {
-                  errors.time = 'Time must be greater than 0 to calculate a rate.';
-                } else {
-                  result = value('tasks') / (value('time') / 60);
-                }
-              } else if (target === 'tasks') {
-                result = value('rate') * value('time') / 60;
-              } else if (value('rate') <= 0) {
-                errors.rate = 'Rate must be greater than 0 to calculate time.';
-              } else {
-                result = value('tasks') / value('rate') * 60;
-              }
-
-              if (result === undefined) {
-                clearField(target);
-                computedField = null;
-              } else if (!Number.isFinite(result) || result > 1e9) {
-                errors[target] = 'The result is too large to show.';
-                clearField(target);
-                computedField = null;
-              } else {
-                if (target === 'rate') {
-                  writeField('rate', round2(result));
-                  if (round2(result) !== result) {
-                    hints.rate = `Rounded to 2 decimals (exact ${round4(result)}).`;
-                  }
-                } else {
-                  const whole = Math.round(result);
-                  writeField(target, whole);
-                  if (Math.abs(result - whole) > 1e-9) {
-                    hints[target] = target === 'tasks'
-                      ? `Rounded to the nearest whole task (exact ${round4(result)}).`
-                      : `Rounded to the nearest whole minute (exact ${round4(result)} min).`;
-                  }
-                }
-                computedField = target;
-              }
-            }
-          }
-
-          FIELDS.forEach((field) => {
-            const panel = rateView.querySelector(`[data-rate-field="${field}"]`);
-            const state = inputs.includes(field) ? 'input' : (field === computedField ? 'result' : 'empty');
-            panel.dataset.state = state;
-            panel.querySelector('[data-rate-state]').textContent = state === 'input' ? 'Input' : (state === 'result' ? 'Result' : 'Empty');
-            panel.querySelector('[data-rate-hint]').textContent = hints[field] || '';
-            panel.querySelector('[data-rate-error]').textContent = errors[field] || '';
-            panel.querySelectorAll('input').forEach((input) => {
-              if (errors[field]) {
-                input.setAttribute('aria-invalid', 'true');
-              } else {
-                input.removeAttribute('aria-invalid');
-              }
-            });
-          });
-
-          if (computedField) {
-            const tasks = read('tasks').value;
-            summary.textContent = `${tasks} ${tasks === 1 ? 'task' : 'tasks'} in ${formatMinutes(read('time').value)} = ${read('rate').value} tasks / hr.`;
-          } else {
-            summary.textContent = 'Fill in any two fields to calculate the third.';
-          }
-        }
-
-        rateView.addEventListener('input', (event) => {
-          const field = owner[event.target.id];
-          if (!field) {
-            return;
-          }
-          order = order.filter((item) => item !== field);
-          if (read(field).state === 'ok') {
-            order.push(field);
-            if (order.length > 2) {
-              order.shift();
-            }
-          }
-          if (computedField === field) {
-            computedField = null;
-          }
-          refresh();
-        });
-
-        document.getElementById('rate-clear').addEventListener('click', () => {
-          FIELDS.forEach(clearField);
-          order = [];
-          computedField = null;
-          refresh();
-          nodes.hours.focus();
-        });
-
-        refresh();
-      })();
-    </script>
+  </script>
 </body>
 </html>
