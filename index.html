@@ -3269,6 +3269,8 @@
       let scheduleErrors = {};
       let scheduleDurations = {};
       let scheduleEndDrafts = {};
+      let scheduleAdjusted = {};
+      let scheduleSignature = null;
       let scheduleResultRef = null;
       let scheduleEditing = false;
 
@@ -3278,6 +3280,7 @@
         scheduleErrors = {};
         scheduleDurations = {};
         scheduleEndDrafts = {};
+        scheduleAdjusted = {};
         scheduleEditing = false;
       }
 
@@ -3394,8 +3397,9 @@
         }
 
         everything.forEach((item) => {
-          if (scheduleDurations[item.key] !== undefined && !item.chip.includes('Edited')) {
-            item.chip = item.chip ? `${item.chip} · Edited` : 'Edited';
+          const tag = scheduleAdjusted[item.key] ? 'Adjusted' : 'Edited';
+          if (scheduleDurations[item.key] !== undefined && !item.chip.includes(tag)) {
+            item.chip = item.chip ? `${item.chip} · ${tag}` : tag;
           }
         });
 
@@ -3404,7 +3408,7 @@
 
         const notes = [];
         if (items.length > 0) {
-          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to change a block’s start or end. A longer or shorter block moves the blocks after it, so the day can end later or earlier than the shift.');
+          notes.push('Tasks run in this order from the shift start: Adhoc Task, Full Triage, Peer Review. Press Edit times to change a block’s start or end. Changing a block’s length rebalances the blocks after it, so the day still ends at the same time.');
         }
         if (flexibleCount > 0) {
           notes.push('Meetings or training without start and end times are placed after the tasks. Add times to fix them in the day.');
@@ -3418,6 +3422,13 @@
 
       function buildScheduleMarkup(result) {
         scheduleResultRef = result;
+        const signature = JSON.stringify([result.shift.start, result.shift.end, result.breakAllowance, result.includeBreaks, result.categories.map((category) => [category.id, category.recommended])]);
+        if (scheduleSignature !== null && signature !== scheduleSignature) {
+          scheduleDurations = {};
+          scheduleAdjusted = {};
+          scheduleEndDrafts = {};
+        }
+        scheduleSignature = signature;
         const schedule = buildLogSchedule(result);
         const hasEdits = [scheduleOverrides, scheduleDrafts, scheduleDurations, scheduleEndDrafts].some((map) => Object.keys(map).length > 0);
         const rowsMarkup = schedule.rows.map((row) => {
@@ -3438,7 +3449,7 @@
               + `<input class="schedule-input" type="text" id="sched-end-${key}" data-schedule-end-key="${key}" value="${escapeHtml(endValue)}" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off"${describe}>`;
             time = row.segments.map((segment, index) => {
               const left = index === 0 ? startInput : `<span class="schedule-end">${formatClock(segment.start)}</span>`;
-              const right = index === last ? endInput : `<span class="schedule-end">${formatClock(segment.end)}</span>`;
+              const right = index === last && row.kind !== 'flex' ? endInput : `<span class="schedule-end">${formatClock(segment.end)}</span>`;
               return `<span class="schedule-range">${left}<span class="schedule-end">–</span>${right}</span>`;
             }).join('<span class="schedule-end">·</span>');
           } else {
@@ -3504,6 +3515,48 @@
         }, 0);
       }
 
+      function rebalanceForEnd(key, newLength) {
+        const rows = buildLogSchedule(scheduleResultRef).rows;
+        const flow = ['adhoc', 'triage', 'peer'];
+        const tasks = flow.map((id) => rows.find((row) => row.key === id)).filter(Boolean);
+        const edited = rows.find((row) => row.key === key);
+        const delta = newLength - edited.minutes;
+        if (delta === 0) {
+          return { ok: true, lengths: {} };
+        }
+        const index = flow.indexOf(key);
+        const absorbers = key === 'break' ? tasks : (index === -1 ? [] : tasks.filter((row) => flow.indexOf(row.key) > index));
+        if (absorbers.length === 0) {
+          return { ok: false, message: 'No later block can take this change. Edit an earlier block instead.' };
+        }
+        const total = absorbers.reduce((sum, row) => sum + row.minutes, 0);
+        if (total - delta < absorbers.length) {
+          return { ok: false, message: `The blocks after it only have ${formatDuration(total)} between them, so they cannot give up ${formatDuration(delta)}.` };
+        }
+        const exact = absorbers.map((row) => row.minutes - (delta * row.minutes) / total);
+        const lengths = exact.map(Math.floor);
+        let left = (total - delta) - lengths.reduce((sum, value) => sum + value, 0);
+        exact.map((value, i) => [value - lengths[i], i]).sort((a, b) => b[0] - a[0]).forEach((entry, k) => {
+          if (k < left) {
+            lengths[entry[1]] += 1;
+          }
+        });
+        let deficit = 0;
+        lengths.forEach((value, i) => {
+          if (value < 1) {
+            deficit += 1 - value;
+            lengths[i] = 1;
+          }
+        });
+        while (deficit > 0) {
+          lengths[lengths.indexOf(Math.max(...lengths))] -= 1;
+          deficit -= 1;
+        }
+        const result = { [key]: newLength };
+        absorbers.forEach((row, i) => { result[row.key] = lengths[i]; });
+        return { ok: true, lengths: result };
+      }
+
       function lengthForEnd(key, endMinutes) {
         if (!scheduleResultRef) {
           return null;
@@ -3551,9 +3604,22 @@
             scheduleErrors[key] = 'The end time must be after the start time.';
             scheduleEndDrafts[key] = input.value;
           } else {
-            delete scheduleErrors[key];
-            delete scheduleEndDrafts[key];
-            scheduleDurations[key] = length;
+            const plan = rebalanceForEnd(key, length);
+            if (!plan.ok) {
+              scheduleErrors[key] = plan.message;
+              scheduleEndDrafts[key] = input.value;
+            } else {
+              delete scheduleErrors[key];
+              delete scheduleEndDrafts[key];
+              Object.keys(plan.lengths).forEach((target) => {
+                scheduleDurations[target] = plan.lengths[target];
+                if (target === key) {
+                  delete scheduleAdjusted[target];
+                } else {
+                  scheduleAdjusted[target] = true;
+                }
+              });
+            }
           }
         }
         rerenderSchedule();
